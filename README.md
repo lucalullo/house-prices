@@ -1,132 +1,111 @@
 # House Prices
 
-**Residential sale price prediction with feature preprocessing, log-transformed targets, and Ridge Regression.**
+A residential sale-price regression experiment using missing-value handling, feature transformations, one-hot encoding, a log-transformed target and Ridge Regression.
 
-This Kaggle notebook explores the House Prices regression competition, preparing numerical and categorical housing features and fitting a regularized linear model.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) [![Kaggle](https://img.shields.io/badge/Kaggle-Notebook-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/lucalullo/house-prices)
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-Ridge_Regression-F7931E?logo=scikitlearn&logoColor=white) [![Kaggle Notebook](https://img.shields.io/badge/Kaggle-Notebook-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/lucalullo/house-prices)
+[Kaggle notebook](https://www.kaggle.com/code/lucalullo/house-prices) · [GitHub repository](https://github.com/lucalullo/house-prices) · [Original notebook](house-prices.ipynb)
 
-[Kaggle notebook](https://www.kaggle.com/code/lucalullo/house-prices) · [GitHub repository](https://github.com/lucalullo/house-prices)
+[![Ridge regression on engineered housing features. Saved log-target holdout RMSE is 0.11728; the reported Kaggle score is 0.12676. Preprocessing precedes validation.](project-infographic.png)](project-infographic.png)
 
-## At a glance
+[View full-size infographic](project-infographic.png)
 
-| | |
-|---|---|
-| **Task** | Regression: residential sale price (`SalePrice`) |
-| **Competition** | Kaggle House Prices: Advanced Regression Techniques |
-| **Reported Kaggle score** | **0.12676** (reported in the existing project README; not independently verified from the notebook) |
-| **Recorded validation RMSE** | **0.11728** (notebook output, log-transformed target scale) |
-| **Model** | Ridge Regression (`alpha=10`) |
-| **Validation** | 80/20 train/validation split |
-| **Preprocessing** | Missing values, skewed numerical features, one-hot categorical encoding |
-| **Core libraries** | pandas, NumPy, scikit-learn, SciPy, Matplotlib, Seaborn |
-| **Data** | Kaggle competition train/test CSVs (not redistributed) |
+## Overview
 
-## Project overview
-
-This is an **applied tabular regression experiment** that examines how cleaning, feature transformations, and linear regularization can support house price prediction.
-
-The notebook covers:
-
-- **Exploration:** distributions and correlations in the training data.
-- **Preprocessing:** missing-value handling and removal or transformation of selected variables.
-- **Target transformation:** fitting the model to `log1p(SalePrice)`.
-- **Categorical encoding:** one-hot encoding and train/test feature alignment.
-- **Regularized regression:** Ridge Regression with a fixed `alpha=10`.
-- **Submission:** fitting on all labeled rows, inverting the log transformation, and creating `submission.csv`.
+The notebook uses the Kaggle House Prices competition to explore a transparent regression workflow. It imputes numerical medians and categorical missing values, removes selected area outliers, transforms skewed numerical columns and fits a fixed Ridge configuration.
 
 ## Methodology
 
-~~~text
-Kaggle train/test data
-        |
-        v
-Exploratory analysis + cleaning
-        |
-        v
-Numerical transformations
-        |
-        v
-One-hot encoding + column alignment
-        |
-        v
-Log-transformed target
-        |
-        v
-Train/validation split
-        |
-        v
-Ridge Regression (alpha=10)
-        |
-        v
-Validation RMSE on log scale
-        |
-        v
-Refit on all labeled rows
-        |
-        v
-Inverse transform -> submission.csv
-~~~
+- Inspect training and test data and fill categorical missing values with `None` and numerical missing values using training-table medians.
+- Remove selected extreme-area observations; the saved training table contains 1,454 rows afterward.
+- Transform the target with `log1p` and apply log transformations to selected skewed numerical columns (20 recorded).
+- One-hot encode and align the competition feature columns, yielding 302 columns in the saved preview.
+- Create an 80/20 holdout split, fit `Ridge(alpha=10)` and evaluate RMSE on the log target scale.
+- Refit on the prepared labeled data, invert predictions with `expm1` and export `submission.csv`.
 
-### Implementation details
+```text
+Competition train / test
+    → Full-table imputation + feature transforms
+    → 80/20 split → Ridge (alpha=10)
+    → Log-scale RMSE → refit → original-scale prices
+```
 
-| Component | Notebook implementation |
-|---|---|
-| Target | `np.log1p(SalePrice)` |
-| Categorical variables | `pd.get_dummies`, followed by train/test column alignment |
-| Validation | `train_test_split(test_size=0.2, random_state=42)` |
-| Estimator | `Ridge(alpha=10)` |
-| Validation metric | RMSE calculated on log-transformed predictions and targets |
-| Output | `np.expm1` converts predictions back to sale prices |
+## Observed results
 
-The notebook uses a **fixed Ridge regularization parameter**. It does not contain an automated hyperparameter search or model comparison.
+| Measurement | Recorded / reported value | Provenance |
+| --- | ---: | --- |
+| Holdout RMSE | 0.11728 | Saved cell 19, log-transformed target |
+| Kaggle competition score | 0.12676 | Author-reported historical competition score; not established by the archived notebook |
+| Prepared training rows | 1,454 | Saved cell 7 |
+| Aligned feature columns | 302 | Saved cells 15-17 |
 
-## Results
+The holdout RMSE comes from one split after preprocessing the labeled table. Because medians and skew-based transformations are selected before the split, this is not a fully fold-isolated preprocessing evaluation. The separately reported competition score should not be treated as the same measurement or as a verified leaderboard artifact.
 
-> **Recorded holdout RMSE: 0.11728** on the log-transformed target scale.
-
-The previous project README also reports a **Kaggle competition score of 0.12676**. That score is retained as a reported competition result, but the archived notebook does not independently establish its leaderboard provenance. The holdout result and Kaggle score should not be presented as interchangeable measurements.
-
-## Repository structure
-
-~~~text
-house-prices/
-├── README.md
-├── house-prices.ipynb
-├── .gitignore
-└── LICENSE
-~~~
+Evidence: cells 4, 7, 9, 12-19 and 20-22.
 
 ## Getting started
 
-The reference environment is **Kaggle**. The notebook reads competition data from:
+### Requirements
 
-~~~text
-/kaggle/input/competitions/house-prices-advanced-regression-techniques/
-~~~
+Python 3, Jupyter, pandas, NumPy, SciPy, scikit-learn, Matplotlib and Seaborn.
 
-For local execution, install the principal notebook dependencies:
+For local study, install the main dependencies in a suitable Python environment:
 
-~~~bash
-python -m pip install pandas numpy scipy scikit-learn matplotlib seaborn jupyter
-~~~
+```bash
+python -m pip install jupyter pandas numpy scipy scikit-learn matplotlib seaborn
+```
 
-Download the competition train/test CSVs, open `house-prices.ipynb`, and replace the Kaggle-specific file paths with local paths. The notebook generates `submission.csv`.
+### Data and execution
+
+Attach the [House Prices: Advanced Regression Techniques competition data](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data). The original train/test CSV paths are under `/kaggle/input/competitions/house-prices-advanced-regression-techniques/`. Competition files are not included.
+
+For the hosted environment, open the Kaggle notebook linked above. For local study, start Jupyter in the project directory:
+
+```bash
+jupyter notebook
+```
+
+Open [house-prices.ipynb](house-prices.ipynb). If paths, dependencies or runtime settings need adjustment, use a separate working copy. Keep the archived export unchanged.
+
+## Repository structure
+
+```text
+house-prices/
+├── README.md
+├── project-infographic.png
+├── house-prices.ipynb
+├── .gitignore
+└── LICENSE
+```
+
+## Documentation
+
+- [Project infographic](project-infographic.png) - visual overview, results and interpretation.
+- [Original notebook](house-prices.ipynb) - archived implementation and saved outputs. Cell references in this README and infographic use one-based notebook positions, including Markdown cells. The Kaggle link may show a newer revision unless a specific version is linked.
 
 ## Limitations
 
-- The model uses a single Ridge configuration rather than automated tuning or comparison with nonlinear estimators.
-- The validation result comes from one holdout split; no cross-validation is shown.
-- The Kaggle score comes from the original project description, not a documented leaderboard artifact inside the notebook.
-- Performance outside the competition housing dataset is unknown.
-- The competition data are not redistributed; access and permitted use are governed by Kaggle.
+- Numerical medians and skew-based feature choices are computed before validation. A fold-isolated pipeline would give a cleaner estimate.
+- Selected outliers are removed before validation; the evaluation is on the retained rows, not every original training example.
+- The model uses one fixed Ridge setting and one holdout split; no systematic search or cross-validation is shown.
+- The competition score is dated project metadata, not independently established by the archived notebook.
+- Generalization to other housing markets is not evaluated.
 
-## Related work
+## Project status
 
-This analysis complements my work on tabular machine learning, from-scratch algorithms, and reproducible Python projects.
+Archived notebook experiment. The repository preserves the original Kaggle export, including its code, metadata and saved outputs. The documentation describes the archived run; it does not report a new experiment.
 
-**[GitHub profile](https://github.com/lucalullo) · [Kaggle profile](https://www.kaggle.com/lucalullo)**
+## Related projects
+
+- [Used Car Prices](https://github.com/lucalullo/used-car-prices)
+- [Building Decision Trees](https://github.com/lucalullo/building-decision-trees)
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE). Third-party datasets and dependencies are subject to their respective terms.
 
 ## Author
 
 Created by [Luca Lullo](https://github.com/lucalullo).
+
+[Portfolio](https://www.lucalullo.dev/) · [Kaggle](https://www.kaggle.com/lucalullo) · [GitHub](https://github.com/lucalullo)
